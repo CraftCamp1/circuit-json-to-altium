@@ -63,7 +63,7 @@ function convert(elements: CircuitElement[]) {
 
 for (const { name, elements } of cases) {
   for (const table of ["FAT", "MiniFAT"] as const) {
-    test.failing(`${name} PcbDoc leaves unused ${table} entries FREESECT`, () => {
+    test(`${name} PcbDoc leaves unused ${table} entries FREESECT`, () => {
       const allocation = readCompoundFileAllocation(
         convert(elements).pcb.content,
       )
@@ -78,7 +78,7 @@ for (const { name, elements } of cases) {
 }
 
 for (const table of ["FAT", "MiniFAT"] as const) {
-  test.failing(`outline-only SchDoc leaves unused ${table} entries FREESECT`, () => {
+  test(`outline-only SchDoc leaves unused ${table} entries FREESECT`, () => {
     const output = convert(outline)
     expect(output.schematics).toHaveLength(1)
     const allocation = readCompoundFileAllocation(output.schematics[0]!.content)
