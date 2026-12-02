@@ -72,6 +72,79 @@ test("preserves every stream and live chain across extended DIFAT and MiniFAT ta
   expect(streams(normalized)).toEqual(streams(original))
 })
 
+test("preserves streams at mini-sector and regular-sector size boundaries", () => {
+  for (const size of [0, 63, 64, 65, 4095, 4096, 4097]) {
+    const compound = CFB.utils.cfb_new()
+    const content = new Uint8Array(size).fill(0x5a)
+    CFB.utils.cfb_add(compound, "data", content)
+    const normalized = normalizeCompoundFileAllocation(
+      new Uint8Array(CFB.write(compound, { type: "buffer" })),
+    )
+    const parsed = CFB.read(normalized, { type: "buffer" })
+    expect(Uint8Array.from(CFB.find(parsed, "/data")!.content)).toEqual(content)
+    const allocation = readCompoundFileAllocation(normalized)
+    expect([...new Set(allocation.fat.slice(allocation.sectorCount))]).toEqual([
+      FREESECT,
+    ])
+    expect([
+      ...new Set(allocation.miniFat.slice(allocation.miniSectorCount)),
+    ]).toEqual([FREESECT])
+  }
+})
+
+test("normalizes a file with no MiniFAT", () => {
+  const compound = CFB.utils.cfb_new()
+  // Empty the library's marker stream so every nonempty stream uses the FAT.
+  for (const entry of compound.FileIndex) {
+    if (entry.type !== 2) continue
+    entry.content = new Uint8Array(0)
+    entry.size = 0
+  }
+  const content = new Uint8Array(4096).fill(0x5a)
+  CFB.utils.cfb_add(compound, "large", content)
+  const original = new Uint8Array(CFB.write(compound, { type: "buffer" }))
+  expect(new DataView(original.buffer).getUint32(0x40, true)).toBe(0)
+  const normalized = normalizeCompoundFileAllocation(original)
+  const allocation = readCompoundFileAllocation(normalized)
+  expect(allocation.miniFat).toEqual([])
+  expect([...new Set(allocation.fat.slice(allocation.sectorCount))]).toEqual([
+    FREESECT,
+  ])
+  expect(
+    Uint8Array.from(
+      CFB.find(CFB.read(normalized, { type: "buffer" }), "/large")!.content,
+    ),
+  ).toEqual(content)
+})
+
+test("rejects an imported file with a relocated MiniFAT", () => {
+  const compound = CFB.utils.cfb_new()
+  const content = new Uint8Array(65).fill(0x5a)
+  CFB.utils.cfb_add(compound, "data", content)
+  const original = new Uint8Array(CFB.write(compound, { type: "buffer" }))
+  const relocated = new Uint8Array(original.length + 512)
+  relocated.set(original)
+  const view = new DataView(relocated.buffer)
+  const previousSector = view.getUint32(0x3c, true)
+  const nextSector = original.length / 512 - 1
+  const fatStart = (view.getUint32(0x4c, true) + 1) * 512
+  relocated.set(
+    original.subarray((previousSector + 1) * 512, (previousSector + 2) * 512),
+    original.length,
+  )
+  view.setUint32(0x3c, nextSector, true)
+  view.setUint32(fatStart + previousSector * 4, FREESECT, true)
+  view.setUint32(fatStart + nextSector * 4, 0xfffffffe, true)
+  expect(
+    Uint8Array.from(
+      CFB.find(CFB.read(relocated, { type: "buffer" }), "/data")!.content,
+    ),
+  ).toEqual(content)
+  expect(() => normalizeCompoundFileAllocation(relocated)).toThrow(
+    "Unexpected cfb writer table layout",
+  )
+})
+
 test("writes FREESECT padding into the PcbDoc and SchDoc files inside an export ZIP", async () => {
   const converter = new CircuitJsonToAltiumConverter([
     board({ width: 50, height: 30 }),
