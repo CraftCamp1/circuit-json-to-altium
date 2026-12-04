@@ -402,9 +402,12 @@ export const createPcbDocument = (circuitJson: CircuitElement[]): string => {
     const holeWidth = asPositiveNumber(hole.hole_width, diameter)
     const holeHeight = asPositiveNumber(hole.hole_height, diameter)
     const isSlotted = Math.abs(holeWidth - holeHeight) > 1e-9
+    const isSquareHole =
+      !isSlotted && (hole.hole_shape === "square" || hole.hole_shape === "rect")
     const padCcwRotationDegrees = asNumber(hole.ccw_rotation)
     let relativeHoleRotation = padCcwRotationDegrees
     if (isSlotted) relativeHoleRotation = holeHeight > holeWidth ? 90 : 0
+    else if (isSquareHole) relativeHoleRotation = 0
     recordLines.push(
       [
         "|RECORD=Pad",
@@ -416,13 +419,13 @@ export const createPcbDocument = (circuitJson: CircuitElement[]): string => {
         `NAME=NPTH-${holeIndex + 1}`,
         `HOLESIZE=${formatMil(Math.min(holeWidth, holeHeight) * MILLIMETERS_TO_MILS)}`,
         `HOLEWIDTH=${formatMil(Math.max(holeWidth, holeHeight) * MILLIMETERS_TO_MILS)}`,
-        `HOLESHAPE=${isSlotted ? "SLOT" : "ROUND"}`,
+        `HOLESHAPE=${isSlotted ? "SLOT" : isSquareHole ? "SQUARE" : "ROUND"}`,
         `HOLEROTATION=${formatNumber(convertCircuitPcbCcwRotationDegreesToAltium(relativeHoleRotation))}`,
         "PLATED=FALSE",
         "LOCKED=FALSE",
         `X=${formatMil(altiumCenter.x)}`,
         `Y=${formatMil(altiumCenter.y)}`,
-        `SHAPE=${isSlotted ? "RECTANGLE" : "ROUND"}`,
+        `SHAPE=${isSlotted || isSquareHole ? "RECTANGLE" : "ROUND"}`,
         `XSIZE=${formatMil(holeWidth * MILLIMETERS_TO_MILS)}`,
         `YSIZE=${formatMil(holeHeight * MILLIMETERS_TO_MILS)}`,
       ].join("|"),
