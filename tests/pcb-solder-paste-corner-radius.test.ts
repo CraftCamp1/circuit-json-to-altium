@@ -1,9 +1,9 @@
 import { beforeAll, expect, test } from "bun:test"
 import "bun-match-svg"
 import {
+  type AltiumPcbDocument,
   getPcbRegionGeometry,
   serializeAltiumPcbLayerToSvg,
-  type AltiumPcbDocument,
 } from "altiumts"
 import { board, extractArchive } from "./fixtures"
 
