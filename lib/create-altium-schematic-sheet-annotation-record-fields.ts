@@ -7,10 +7,16 @@ import {
   getAltiumSchematicTextOrientation,
 } from "./get-altium-schematic-text-presentation"
 import { isSchematicSheetAnnotation } from "./is-schematic-sheet-annotation"
-import type { CircuitElement, Point, PointTransform } from "./types"
+import type {
+  CircuitElement,
+  LengthTransform,
+  Point,
+  PointTransform,
+} from "./types"
 
 type CreateAltiumSchematicSheetAnnotationRecordFieldsInput = {
   annotation: CircuitElement
+  circuitToAltiumSchematicLength: LengthTransform
   circuitToAltiumSchematicPoint: PointTransform
   fontTable: AltiumSchematicFontTable
 }
@@ -165,6 +171,91 @@ function createPathRecordFields({
   ]
 }
 
+function getAltiumRadius({
+  circuitToAltiumSchematicLength,
+  radius,
+}: {
+  circuitToAltiumSchematicLength: LengthTransform
+  radius: number
+}): number {
+  return Math.max(1, circuitToAltiumSchematicLength(radius))
+}
+
+function createCircleRecordFields({
+  annotation,
+  circuitToAltiumSchematicLength,
+  circuitToAltiumSchematicPoint,
+}: CreateAltiumSchematicSheetAnnotationRecordFieldsInput):
+  | string[]
+  | undefined {
+  const center = asPoint(annotation.center)
+  const radius = asNumber(annotation.radius)
+  if (!center || radius <= 0) return undefined
+  const altiumCenter = circuitToAltiumSchematicPoint(center)
+  const altiumRadius = formatNumber(
+    getAltiumRadius({ circuitToAltiumSchematicLength, radius }),
+  )
+  const altiumColor = getAltiumColor({
+    annotation,
+    colorFieldName: "color",
+    fallbackAltiumColor: ALTIUM_SCHEMATIC_DEFAULT_COLOR,
+  })
+  const isFilled = annotation.is_filled === true
+
+  return [
+    "RECORD=8",
+    `LOCATION.X=${altiumCenter.x}`,
+    `LOCATION.Y=${altiumCenter.y}`,
+    `RADIUS=${altiumRadius}`,
+    `SECONDARYRADIUS=${altiumRadius}`,
+    `LINEWIDTH=${getAltiumLineWidth(annotation)}`,
+    `LINESTYLE=${annotation.is_dashed === true ? 1 : 0}`,
+    `COLOR=${altiumColor}`,
+    `AREACOLOR=${getAltiumColor({ annotation, colorFieldName: "fill_color", fallbackAltiumColor: isFilled ? altiumColor : ALTIUM_SCHEMATIC_DEFAULT_FILL_COLOR })}`,
+    `ISSOLID=${isFilled ? "T" : "F"}`,
+  ]
+}
+
+function createArcRecordFields({
+  annotation,
+  circuitToAltiumSchematicLength,
+  circuitToAltiumSchematicPoint,
+}: CreateAltiumSchematicSheetAnnotationRecordFieldsInput):
+  | string[]
+  | undefined {
+  const center = asPoint(annotation.center)
+  const radius = asNumber(annotation.radius)
+  if (!center || radius <= 0) return undefined
+  const altiumCenter = circuitToAltiumSchematicPoint(center)
+  const startAngleDegrees = asNumber(annotation.start_angle_degrees)
+  const endAngleDegrees = asNumber(annotation.end_angle_degrees)
+  const isClockwise = asString(annotation.direction) === "clockwise"
+  const secondaryRadius = asNumber(annotation.altium_secondary_radius)
+  const isEllipticalArc = secondaryRadius > 0
+
+  return [
+    `RECORD=${isEllipticalArc ? 11 : 12}`,
+    `LOCATION.X=${altiumCenter.x}`,
+    `LOCATION.Y=${altiumCenter.y}`,
+    `RADIUS=${formatNumber(getAltiumRadius({ circuitToAltiumSchematicLength, radius }))}`,
+    ...(isEllipticalArc
+      ? [
+          `SECONDARYRADIUS=${formatNumber(
+            getAltiumRadius({
+              circuitToAltiumSchematicLength,
+              radius: secondaryRadius,
+            }),
+          )}`,
+        ]
+      : []),
+    `STARTANGLE=${formatNumber(isClockwise ? endAngleDegrees : startAngleDegrees)}`,
+    `ENDANGLE=${formatNumber(isClockwise ? startAngleDegrees : endAngleDegrees)}`,
+    `LINEWIDTH=${getAltiumLineWidth(annotation)}`,
+    `LINESTYLE=${annotation.is_dashed === true ? 1 : 0}`,
+    `COLOR=${getAltiumColor({ annotation, colorFieldName: "color", fallbackAltiumColor: ALTIUM_SCHEMATIC_DEFAULT_COLOR })}`,
+  ]
+}
+
 export function createAltiumSchematicSheetAnnotationRecordFields(
   input: CreateAltiumSchematicSheetAnnotationRecordFieldsInput,
 ): string[] | undefined {
@@ -180,6 +271,12 @@ export function createAltiumSchematicSheetAnnotationRecordFields(
   }
   if (input.annotation.type === "schematic_path") {
     return createPathRecordFields(input)
+  }
+  if (input.annotation.type === "schematic_circle") {
+    return createCircleRecordFields(input)
+  }
+  if (input.annotation.type === "schematic_arc") {
+    return createArcRecordFields(input)
   }
   return undefined
 }

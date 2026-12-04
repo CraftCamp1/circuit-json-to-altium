@@ -115,6 +115,15 @@ export function getSchematicTransform(
     }
     if (
       isSheetAnnotation &&
+      (element.type === "schematic_circle" || element.type === "schematic_arc")
+    ) {
+      appendSchematicSymbolPrimitivePoints({
+        element,
+        points: circuitPoints,
+      })
+    }
+    if (
+      isSheetAnnotation &&
       element.type === "schematic_path" &&
       Array.isArray(element.points)
     ) {

@@ -522,6 +522,7 @@ export function createSchematicDocument({
     const backgroundRecordFields =
       createAltiumSchematicSheetAnnotationRecordFields({
         annotation: background,
+        circuitToAltiumSchematicLength,
         circuitToAltiumSchematicPoint,
         fontTable: altiumSchematicFontTable,
       })
@@ -1193,6 +1194,7 @@ export function createSchematicDocument({
     const annotationRecordFields =
       createAltiumSchematicSheetAnnotationRecordFields({
         annotation,
+        circuitToAltiumSchematicLength,
         circuitToAltiumSchematicPoint,
         fontTable: nativeTextFontTable,
       })

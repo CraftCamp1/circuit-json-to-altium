@@ -2,6 +2,8 @@ import { asString } from "./format"
 import type { CircuitElement } from "./types"
 
 const SCHEMATIC_SHEET_ANNOTATION_TYPES = new Set([
+  "schematic_arc",
+  "schematic_circle",
   "schematic_line",
   "schematic_path",
   "schematic_rect",
