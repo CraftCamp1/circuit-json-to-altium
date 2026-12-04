@@ -1,5 +1,5 @@
-import { serializeAltiumPcbDocToBinary } from "altiumts"
 import CFB from "cfb"
+import { serializeAltiumPcbDocWithPasteExpansion } from "./serialize-altium-pcb-doc-with-paste-expansion"
 
 const REGION_RECORD_PATTERN = /(?:^|\|)RECORD=Region(?:\||$)/iu
 const BOARD_CUTOUT_FIELD_PATTERN = /\|ISBOARDCUTOUT=TRUE(?=\||$)/giu
@@ -26,7 +26,7 @@ export function serializeAltiumPcbDocWithBoardCutouts(
   asciiSource: string,
 ): Uint8Array {
   const { cutoutRegionIndexes, source } = preparePcbSource(asciiSource)
-  const serialized = serializeAltiumPcbDocToBinary(source)
+  const serialized = serializeAltiumPcbDocWithPasteExpansion(source)
   if (cutoutRegionIndexes.size === 0) return serialized
 
   const compoundFile = CFB.read(serialized, { type: "buffer" })

@@ -3,11 +3,14 @@
   <rect width="100%" height="100%" fill="#071a16"/>
   <g stroke-linecap="round" stroke-linejoin="round">
     <polygon data-record="BoardOutline" points="0,400 787.4016,400 787.4016,-72.4409 0,-72.4409 0,400" fill="#123d32" stroke="#6ee7b7" stroke-width="3"/>
+    <path data-record="Region" data-layer="TOPPASTE" d="M 314.9606 149.0157 L 314.6769 146.1355 L 313.8368 143.3659 L 312.4725 140.8134 L 310.6364 138.5762 L 308.3992 136.7401 L 305.8467 135.3758 L 303.0771 134.5357 L 250.9843 134.252 L 248.104 134.5357 L 245.3344 135.3758 L 242.7819 136.7401 L 240.5447 138.5762 L 238.7086 140.8134 L 237.3443 143.3659 L 236.5042 146.1355 L 236.2205 178.5433 L 236.5042 181.4236 L 237.3443 184.1932 L 238.7086 186.7456 L 240.5447 188.9829 L 242.7819 190.8189 L 245.3344 192.1833 L 248.104 193.0234 L 300.1969 193.3071 L 303.0771 193.0234 L 305.8467 192.1833 L 308.3992 190.8189 L 310.6364 188.9829 L 312.4725 186.7456 L 313.8368 184.1932 L 314.6769 181.4236 L 314.9606 149.0157 Z" fill="#cbd5e1" fill-opacity="0.32" fill-rule="evenodd" stroke="#cbd5e1" stroke-width="1.5"/>
+    <path data-record="Region" data-layer="TOPPASTE" d="M 472.4409 193.3071 L 551.1811 193.3071 L 551.1811 134.252 L 472.4409 134.252 L 472.4409 193.3071 Z" fill="#cbd5e1" fill-opacity="0.32" fill-rule="evenodd" stroke="#cbd5e1" stroke-width="1.5"/>
   </g>
 </svg><svg x="800" y="40" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="400" viewBox="0 0 800 400" role="img" aria-label="Altium PCB layer — BOTTOMPASTE" class="altium-pcb" data-renderer="altiumts">
   <title>Altium PCB layer — BOTTOMPASTE</title>
   <rect width="100%" height="100%" fill="#071a16"/>
   <g stroke-linecap="round" stroke-linejoin="round">
     <polygon data-record="BoardOutline" points="0,400 787.4016,400 787.4016,-72.4409 0,-72.4409 0,400" fill="#123d32" stroke="#6ee7b7" stroke-width="3"/>
+    <path data-record="Region" data-layer="BOTTOMPASTE" d="M 417.9538 127.0467 L 416.8299 125.4784 L 415.4216 124.1594 L 413.7831 123.1405 L 411.9773 122.4609 L 410.0736 122.1466 L 408.1452 122.2097 L 406.2661 122.6478 L 353.3654 152.9717 L 351.797 154.0956 L 350.4781 155.5038 L 349.4592 157.1423 L 348.7795 158.9481 L 348.4652 160.8518 L 348.5283 162.7803 L 348.9665 164.6593 L 369.4478 200.5123 L 370.5717 202.0807 L 371.9799 203.3996 L 373.6185 204.4185 L 375.4243 205.0982 L 377.328 205.4125 L 379.2564 205.3494 L 381.1355 204.9112 L 434.0362 174.5874 L 435.6045 173.4635 L 436.9235 172.0552 L 437.9424 170.4167 L 438.6221 168.6109 L 438.9364 166.7072 L 438.8732 164.7788 L 438.4351 162.8997 L 417.9538 127.0467 Z" fill="#94a3b8" fill-opacity="0.32" fill-rule="evenodd" stroke="#94a3b8" stroke-width="1.5"/>
   </g>
 </svg></svg>

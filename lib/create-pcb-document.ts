@@ -15,6 +15,7 @@ import { createPcbSilkscreenGraphicRecords } from "./create-pcb-silkscreen-graph
 import { createPcbSilkscreenLineRecords } from "./create-pcb-silkscreen-line-records"
 import { createPcbSilkscreenRectRecords } from "./create-pcb-silkscreen-rect-records"
 import { createPcbSilkscreenTextRecord } from "./create-pcb-silkscreen-text-record"
+import { createPcbSolderPasteRecords } from "./create-pcb-solder-paste-records"
 import { createPcbTextRecord } from "./create-pcb-text-record"
 import { createSmtPadSolderMaskFields } from "./create-smt-pad-solder-mask-fields"
 import {
@@ -160,6 +161,18 @@ export const createPcbDocument = (circuitJson: CircuitElement[]): string => {
       index,
     ]),
   )
+  const explicitPastePadIds = new Set(
+    byType(circuitJson, "pcb_solder_paste")
+      .map((paste) => asString(paste.pcb_smtpad_id))
+      .filter(Boolean),
+  )
+  recordLines.push(
+    ...createPcbSolderPasteRecords({
+      circuitJson,
+      circuitToAltiumPcbPoint,
+      componentIndex,
+    }),
+  )
 
   for (const net of netEntries) {
     recordLines.push(
@@ -297,6 +310,12 @@ export const createPcbDocument = (circuitJson: CircuitElement[]): string => {
           ? ["SHAPE=ROUND"]
           : getSmtPadShapeFields({ pad, width, height, layer })),
         ...createSmtPadSolderMaskFields(pad, layer),
+        ...(explicitPastePadIds.has(asString(pad.pcb_smtpad_id))
+          ? [
+              "PASTEMASKEXPANSIONMODE=Manual",
+              `PASTEMASKEXPANSION_MANUAL=${formatMil(-Math.max(width, height) * MILLIMETERS_TO_MILS)}`,
+            ]
+          : []),
         `XSIZE=${formatMil(width * MILLIMETERS_TO_MILS)}`,
         `YSIZE=${formatMil(height * MILLIMETERS_TO_MILS)}`,
       ].join("|"),
@@ -305,7 +324,8 @@ export const createPcbDocument = (circuitJson: CircuitElement[]): string => {
       const polygonLayers = [layer]
       if (pad.is_covered_with_solder_mask !== true)
         polygonLayers.push(`${layer}SOLDER`)
-      polygonLayers.push(`${layer}PASTE`)
+      if (!explicitPastePadIds.has(asString(pad.pcb_smtpad_id)))
+        polygonLayers.push(`${layer}PASTE`)
       recordLines.push(
         ...polygonLayers.map(
           (regionLayer) =>
