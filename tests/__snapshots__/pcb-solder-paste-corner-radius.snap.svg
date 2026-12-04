@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="440"><rect width="100%" height="100%" fill="#111"/><text x="30" y="30" fill="white" font-size="24">Native Altium top paste: rounded and zero</text><text x="830" y="30" fill="white" font-size="24">Native Altium bottom paste: rotated</text><svg x="0" y="40" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="400" viewBox="0 0 800 400" role="img" aria-label="Altium PCB layer — TOPPASTE" class="altium-pcb" data-renderer="altiumts">
+  <title>Altium PCB layer — TOPPASTE</title>
+  <rect width="100%" height="100%" fill="#071a16"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon data-record="BoardOutline" points="0,400 787.4016,400 787.4016,-72.4409 0,-72.4409 0,400" fill="#123d32" stroke="#6ee7b7" stroke-width="3"/>
+  </g>
+</svg><svg x="800" y="40" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="400" viewBox="0 0 800 400" role="img" aria-label="Altium PCB layer — BOTTOMPASTE" class="altium-pcb" data-renderer="altiumts">
+  <title>Altium PCB layer — BOTTOMPASTE</title>
+  <rect width="100%" height="100%" fill="#071a16"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon data-record="BoardOutline" points="0,400 787.4016,400 787.4016,-72.4409 0,-72.4409 0,400" fill="#123d32" stroke="#6ee7b7" stroke-width="3"/>
+  </g>
+</svg></svg>

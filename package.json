@@ -5,7 +5,9 @@
   "module": "lib/index.ts",
   "types": "lib/index.ts",
   "type": "module",
-  "files": ["lib"],
+  "files": [
+    "lib"
+  ],
   "scripts": {
     "check": "bun run format:check && bun run typecheck && bun test",
     "download-references": "bun run scripts/download-references.ts",
@@ -30,7 +32,7 @@
   "dependencies": {
     "altiumts": "^0.0.97",
     "cfb": "^1.2.2",
-    "circuit-json": "^0.0.480",
+    "circuit-json": "0.0.565",
     "color-string": "2.1.4",
     "jszip": "^3.10.1",
     "schematic-symbols": "^0.0.239",
@@ -42,6 +44,7 @@
     "bun-match-svg": "^0.0.16",
     "circuit-to-svg": "^0.0.403",
     "tscircuit": "^0.0.2352",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "@tscircuit/circuit-json-util": "^0.0.137"
   }
 }
