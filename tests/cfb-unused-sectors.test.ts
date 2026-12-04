@@ -99,7 +99,7 @@ test("snapshots actual FAT and MiniFAT allocation in both outline-only documents
   ).toMatchSvgSnapshot(import.meta.path)
 })
 
-test("writes FREESECT padding into the PcbDoc and SchDoc files inside an export ZIP", async () => {
+test("exports valid compound files in ZIPs", async () => {
   const converter = new CircuitJsonToAltiumConverter([
     board({ width: 50, height: 30 }),
   ])
