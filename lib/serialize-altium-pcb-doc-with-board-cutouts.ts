@@ -1,4 +1,7 @@
-import { serializeAltiumPcbDocToBinary } from "altiumts"
+import {
+  serializeAltiumPcbDocToBinary,
+  writeAltiumCompoundFile,
+} from "altiumts"
 import CFB from "cfb"
 
 const REGION_RECORD_PATTERN = /(?:^|\|)RECORD=Region(?:\||$)/iu
@@ -47,9 +50,7 @@ export function serializeAltiumPcbDocWithBoardCutouts(
 
   regionStream.content = markedRegions.stream
   regionStream.size = markedRegions.stream.byteLength
-  return new Uint8Array(
-    CFB.write(compoundFile, { fileType: "cfb", type: "buffer" }),
-  )
+  return writeAltiumCompoundFile(compoundFile)
 }
 
 function preparePcbSource(asciiSource: string): PreparedPcbSource {

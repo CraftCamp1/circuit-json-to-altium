@@ -1,4 +1,4 @@
-import { parseAltiumPcbDoc } from "altiumts"
+import { parseAltiumPcbDoc, writeAltiumCompoundFile } from "altiumts"
 import CFB from "cfb"
 import { serializeAltiumPcbDocWithBoardCutouts } from "./serialize-altium-pcb-doc-with-board-cutouts"
 
@@ -81,9 +81,7 @@ export function serializeAltiumPcbDocWithKeepoutRules(
     stream.content = concatenate(output)
     stream.size = stream.content.length
   }
-  return new Uint8Array(
-    CFB.write(compound, { fileType: "cfb", type: "buffer" }),
-  )
+  return writeAltiumCompoundFile(compound)
 }
 
 function addUnion(

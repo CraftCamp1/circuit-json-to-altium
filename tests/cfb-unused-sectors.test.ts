@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test"
+import JSZip from "jszip"
 import { CircuitJsonToAltiumConverter } from "../lib"
 import { board, type CircuitElement } from "./fixtures"
 import {
@@ -96,4 +97,27 @@ test("snapshots actual FAT and MiniFAT allocation in both outline-only documents
   await expect(
     renderCompoundFileAllocation([output.pcb, ...output.schematics]),
   ).toMatchSvgSnapshot(import.meta.path)
+})
+
+test("writes FREESECT padding into the PcbDoc and SchDoc files inside an export ZIP", async () => {
+  const converter = new CircuitJsonToAltiumConverter([
+    board({ width: 50, height: 30 }),
+  ])
+  converter.runUntilFinished()
+  const zip = await JSZip.loadAsync(await converter.getOutputZip())
+  const documents = Object.values(zip.files).filter((file) =>
+    /\.(PcbDoc|SchDoc)$/u.test(file.name),
+  )
+  expect(documents).toHaveLength(2)
+  for (const document of documents) {
+    const allocation = readCompoundFileAllocation(
+      await document.async("uint8array"),
+    )
+    expect([...new Set(allocation.fat.slice(allocation.sectorCount))]).toEqual([
+      FREESECT,
+    ])
+    expect([
+      ...new Set(allocation.miniFat.slice(allocation.miniSectorCount)),
+    ]).toEqual([FREESECT])
+  }
 })
