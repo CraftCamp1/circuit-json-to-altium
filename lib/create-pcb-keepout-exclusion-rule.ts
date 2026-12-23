@@ -22,28 +22,31 @@ export function createPcbKeepoutExclusionRule({
   unionIndex: number
 }): string {
   const components = byType(circuitJson, "pcb_component")
-  const sources = byType(circuitJson, "source_component")
+  const sources = new Map<unknown, CircuitElement>()
+  for (const source of byType(circuitJson, "source_component")) {
+    const id = source.source_component_id
+    if (!sources.has(id)) sources.set(id, source)
+  }
+  const componentIndex = new Map<unknown, number>()
+  const nameCounts = new Map<string, number>()
   const names = components.map((component, index) => {
-    const source = sources.find(
-      (item) => item.source_component_id === component.source_component_id,
-    )
-    return sanitizeField(source?.name) || `Component-${index + 1}`
+    const id = component.pcb_component_id
+    if (!componentIndex.has(id)) componentIndex.set(id, index)
+    const source = sources.get(component.source_component_id)
+    const name = sanitizeField(source?.name) || `Component-${index + 1}`
+    const key = name.toLowerCase()
+    nameCounts.set(key, (nameCounts.get(key) ?? 0) + 1)
+    return name
   })
   const sourceIds = new Set<string>()
   const excludedNames = [...new Set(excludedComponentIds)].map((id) => {
-    const index = components.findIndex(
-      (component) => component.pcb_component_id === id,
-    )
-    if (index === -1)
+    const index = componentIndex.get(id)
+    if (index === undefined)
       throw new Error(
         `Keepout exclusion references missing PCB component ${id}`,
       )
     const name = names[index]!
-    if (
-      names.filter(
-        (candidate) => candidate.toLowerCase() === name.toLowerCase(),
-      ).length !== 1
-    ) {
+    if (nameCounts.get(name.toLowerCase()) !== 1) {
       throw new Error(
         `Keepout exclusion has ambiguous Altium component name ${name}`,
       )

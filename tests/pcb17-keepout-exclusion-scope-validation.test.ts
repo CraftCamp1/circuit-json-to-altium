@@ -40,3 +40,18 @@ test("fails closed when a component exclusion cannot be scoped unambiguously", (
     }),
   ).toThrow("ambiguous Altium component name")
 })
+
+test("keepout scope preserves first matches, fallback names and exclusion order", () => {
+  const rule = createPcbKeepoutExclusionRule({
+    circuitJson: [
+      sourceComponent("s1", "R1"),
+      sourceComponent("s1", "R2"),
+      pcbComponent({ pcbComponentId: "p1", sourceComponentId: "s1" }),
+      pcbComponent({ pcbComponentId: "p2", sourceComponentId: "missing" }),
+      pcbComponent({ pcbComponentId: "p1", sourceComponentId: "other" }),
+    ],
+    excludedComponentIds: ["p2", "p1", "p2"],
+    unionIndex: 1,
+  })
+  expect(rule).toContain("InComponent('Component-2', 'R1')")
+})
